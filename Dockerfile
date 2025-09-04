@@ -18,3 +18,5 @@ USER botuser
 
 # Запускаем бота
 CMD ["python", "bot.py"]
+
+
