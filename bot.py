@@ -193,6 +193,53 @@ async def start_command(message: types.Message):
     """Приветственное сообщение при старте."""
     await message.answer("👋 Привет! Я готов переделать твое голосовое сообщение в продажный текст 🚀\n\n🎤 Отправь мне голосовое сообщение или 📝 текст — и получи убедительный продающий контент!\n\nГотов творить продажи! 💰")
 
+@router.message(Command("reset"))
+async def reset_command(message: types.Message):
+    """Сброс треда и получение новых инструкций от ассистента."""
+    user_id = message.from_user.id
+    username = message.from_user.username or f"user_{user_id}"
+    
+    try:
+        # Удаляем старый тред пользователя
+        if user_id in user_threads:
+            old_thread_id = user_threads[user_id]
+            logging.info(f"🔄 Сброс треда для пользователя {username}: удаляем {old_thread_id}")
+            del user_threads[user_id]
+        
+        # Создаем новый тред (функция get_or_create_thread создаст новый)
+        new_thread_id = await get_or_create_thread(user_id)
+        logging.info(f"✨ Создан новый тред для пользователя {username}: {new_thread_id}")
+        
+        await message.answer("🔄 Готово! Я обновил свои инструкции и готов к работе с новыми настройками ассистента!\n\n✨ Контекст диалога сброшен — можешь начинать заново!")
+        
+    except Exception as e:
+        logging.error(f"Ошибка при сбросе треда для пользователя {username}: {e}")
+        await message.answer("❌ Произошла ошибка при сбросе. Попробуйте ещё раз.")
+
+@router.message(Command("help"))
+async def help_command(message: types.Message):
+    """Показать список доступных команд."""
+    help_text = """
+🤖 **Команды бота:**
+
+📝 **Основные функции:**
+• Отправь текст — получи продающий контент
+• Отправь голосовое — автоматическая транскрипция + обработка
+
+🎛️ **Управление:**
+• `/start` — приветствие и инструкции
+• `/reset` — сброс контекста и обновление промта ассистента
+• `/help` — это сообщение
+
+⚙️ **Поддерживаемые форматы аудио:**
+• 🎤 Голосовые сообщения Telegram
+• 🎵 MP3, WAV, OGG/OPUS файлы
+• ⏱️ Максимум 3 минуты
+
+💡 **Совет:** Используй `/reset` после изменения промта в OpenAI Assistant!
+    """
+    await message.answer(help_text)
+
 def cleanup_temp_file(file_path):
     """Безопасное удаление временного файла."""
     if file_path and os.path.exists(file_path):
