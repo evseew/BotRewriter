@@ -98,3 +98,5 @@ python bot.py
 - [Telegram Bot API](https://core.telegram.org/bots/api)
 - [OpenAI API](https://platform.openai.com/docs)
 - [aiogram Documentation](https://docs.aiogram.dev/)
+
+
