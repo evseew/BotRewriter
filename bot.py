@@ -171,14 +171,25 @@ async def chat_with_assistant(user_id, user_message):
         assistant_id=ASSISTANT_ID
     )
 
-    # Ждем завершения обработки
-    while True:
+    # Ждем завершения обработки с таймаутом
+    max_attempts = 60  # Максимум 60 попыток (2 минуты)
+    attempt = 0
+    while attempt < max_attempts:
         run_status = openai.beta.threads.runs.retrieve(
             thread_id=thread_id,
-            run_id=run.id  # ✅ Исправлено
+            run_id=run.id
         )
-        if run_status.status in ["completed", "failed"]:  # ✅ Исправлено (ранее было ["completed", "failed"])
+        if run_status.status in ["completed", "failed", "cancelled", "expired"]:
             break
+        
+        # Пауза между проверками (2 секунды)
+        await asyncio.sleep(2)
+        attempt += 1
+    
+    # Проверка таймаута
+    if attempt >= max_attempts:
+        logging.error(f"Timeout: Assistant не ответил за {max_attempts * 2} секунд")
+        return "⏱️ Извините, обработка запроса заняла слишком много времени. Попробуйте упростить запрос или повторите позже."
 
     # Получаем ответ от ассистента
     messages = openai.beta.threads.messages.list(thread_id=thread_id)
